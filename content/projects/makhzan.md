@@ -23,18 +23,21 @@ It tells you what exists and who has it, and then sends you to them.
 
 ## Where it is
 
-The store is the claim; a narrow slice is what can actually be proved. So V1 is
-electronics components in Greater Cairo, and the rest of the aisles come after
-the first one works. The ingestion spine is built and running:
-Shopify, WooCommerce and Odoo adapters behind a registry, resumable partition
-sweeps, around 11,800 real listings from live Cairo suppliers, and part-number
-aware search in both Arabic and English. There is a read-only API, a
-server-rendered bilingual frontend, and a production deploy that re-scrapes
-daily.
+makhzan is live, and its aisles reach well past electronics: tools, electrical,
+piping, timber, welding, safety gear and more, each a department of its own.
+It reads the shops' public catalogues on a schedule, on whichever platform
+each shop runs, Shopify and WooCommerce among them, and keeps what it finds
+current.
 
-Still to come: canonicalising the same product across suppliers, a self-serve
-portal so a shop can claim its own listings, and a freshness policy that decays
-a price rather than pretending it is current.
+When several shops sell the same part, makhzan puts them on one page, matched
+by part number and, where the listings disagree on what to call it, by local
+models that compare the two and say whether they are the same thing. Each
+product shows who has it, at what price, whether it is in stock, and how that
+price has moved. Search understands part numbers, and an answer that has not
+been checked recently is marked as such rather than passed off as current.
+
+The aisles grow as more shops are added. The next ones depend on which shops
+want to be found.
 
 ## Being a good guest
 
