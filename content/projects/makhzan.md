@@ -4,7 +4,9 @@ summary: The hardware store Egypt does not have. One place to find what a projec
 magnitude: 5
 kind: service
 firstLight: 2026-07-15
+updated: 2026-12-08
 url: https://makhzan.merope.dev
+repo: https://github.com/ahmedsaed/makhzan
 ---
 
 Egypt has no hardware store — not in the sense the phrase carries elsewhere, of
@@ -50,4 +52,31 @@ job — being listed is meant to send them buyers.
 - **The crawler says who it is** in every request, and leaves an address to write
   to. Suppliers can ask us to slow down, change something, or stop.
 
-The site is live and searchable in both languages. The code is not open yet.
+## Open source
+
+makhzan is open source under Apache-2.0: the crawler, the matching, the API,
+the site and the MCP server, all in [one
+repository](https://github.com/ahmedsaed/makhzan). The list of shops it reads
+and how each one is read stays private; everything that does the reading does
+not.
+
+## For AI assistants
+
+An assistant can search makhzan as well as a person can. Its [MCP
+server](https://makhzan.merope.dev/for-ai-assistants) lets Claude, ChatGPT or
+any other client find a part, see which shops list it and whether it is in
+stock, and get a shop's contact details. It is read-only and needs no account.
+
+## Links
+
+- [makhzan.merope.dev](https://makhzan.merope.dev), the directory itself
+- [Source on GitHub](https://github.com/ahmedsaed/makhzan)
+- [makhzan for AI assistants](https://makhzan.merope.dev/for-ai-assistants),
+  how to connect an assistant
+- [makhzan in Claude's directory](https://claude.ai/plugins/id/plugin_01CioEN7zXYEMXzWPz4xAd68?via=directory)
+- [makhzan on mcptry](https://mcptry.com/servers/dev.merope.makhzan/makhzan),
+  with its live status
+- [The official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=dev.merope.makhzan),
+  as `dev.merope.makhzan/makhzan`
+- [How we crawl](https://makhzan.merope.dev/how-we-crawl) and
+  [How we use AI](https://makhzan.merope.dev/how-we-use-ai)
