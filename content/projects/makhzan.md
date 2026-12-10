@@ -4,7 +4,7 @@ summary: The hardware store Egypt does not have. One place to find what a projec
 magnitude: 5
 kind: service
 firstLight: 2026-07-15
-updated: 2026-12-08
+updated: 2026-12-10
 url: https://makhzan.merope.dev
 repo: https://github.com/ahmedsaed/makhzan
 ---
@@ -69,6 +69,8 @@ An assistant can search makhzan as well as a person can. Its [MCP
 server](https://makhzan.merope.dev/for-ai-assistants) lets Claude, ChatGPT or
 any other client find a part, see which shops list it and whether it is in
 stock, and get a shop's contact details. It is read-only and needs no account.
+It is listed in both Claude's and ChatGPT's directories, so connecting it is a
+search and a click.
 
 ## Links
 
@@ -77,6 +79,7 @@ stock, and get a shop's contact details. It is read-only and needs no account.
 - [makhzan for AI assistants](https://makhzan.merope.dev/for-ai-assistants),
   how to connect an assistant
 - [makhzan in Claude's directory](https://claude.ai/plugins/id/plugin_01CioEN7zXYEMXzWPz4xAd68?via=directory)
+- [makhzan in ChatGPT's directory](https://chatgpt.com/plugins/plugin_asdk_app_6b181dc163048191a1a5fb675cca8587)
 - [makhzan on mcptry](https://mcptry.com/servers/dev.merope.makhzan/makhzan),
   with its live status
 - [The official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=dev.merope.makhzan),
