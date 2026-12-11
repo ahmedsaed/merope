@@ -2,6 +2,7 @@
 title: Turning a Samsung Galaxy A51 into a Linux server with postmarketOS
 description: A step-by-step install of headless postmarketOS on an old Galaxy A51 through TWRP, with SSH, Wi-Fi and Docker, and the five fixes it takes to boot in 2026.
 date: 2026-10-22
+updated: 2026-12-11
 tags: [linux, postmarketos, android, homelab, docker]
 ---
 
@@ -42,6 +43,7 @@ something breaks or for porting them to another phone.
 | Free for things | about 5 GB of RAM and 100 GB of disk                          |
 | Battery         | charging stops at 80%, so a phone plugged in 24/7 lasts       |
 | Swap            | 8 GB of compressed swap in RAM (zram), set up at boot         |
+| Clock           | set by NTP before Docker starts, so containers get real time  |
 | Not working     | a firewall (the kernel has no nf_tables); see the limitations |
 
 ## What you need
@@ -375,6 +377,72 @@ between 78% and 80%.
   a reboot, so `batt_full_capacity` is the better switch.
 </Annotation>
 
+## 12. Make Docker wait for the clock
+
+Some boots start on 1 January 2019. The phone's clock chip keeps the right
+time while the phone runs, but the kernel's driver for it sometimes resets it as
+the phone starts, and the system clock is read from it straight after. chrony
+corrects the time once Wi-Fi is up — and by then Docker has started, in 2019.
+`docker ps` reports containers `Up 7 years`, and their logs begin years in the
+past. See [why](#why-the-clock-starts-in-2019).
+
+A small OpenRC service fixes the order: it starts after chrony, waits until
+chrony has set the clock, and only then lets Docker start. It also starts after
+the SSH server, so a slow sync never locks you out. Write it as your own
+user first, so there is no `sudo` in the middle of a paste:
+
+```sh
+cat > time-sync-wait <<'EOF'
+#!/sbin/openrc-run
+
+description="Hold back Docker until chrony has set the clock"
+
+depend() {
+	need chronyd
+	after dropbear
+	before docker
+}
+
+start() {
+	ebegin "Waiting for chrony to set the clock"
+	if ! chronyc waitsync 30 0 0 2 >/dev/null 2>&1; then
+		ewarn "Clock not synced after 60 s, starting anyway"
+	fi
+	eend 0
+}
+EOF
+```
+
+Then install it, one command at a time:
+
+```sh
+sudo install -m 755 time-sync-wait /etc/init.d/time-sync-wait
+sudo rc-update add time-sync-wait default
+sudo rc-service time-sync-wait start
+```
+
+`chronyc waitsync 30 0 0 2` asks chrony up to 30 times, two seconds apart,
+whether it has synced. Without a network it gives up after a minute and lets
+Docker start anyway, so a phone away from Wi-Fi still boots; the clock jumps
+forward when chrony gets through. postmarketOS already configures chrony to
+step the clock in one go however far off it is (`makestep 1 -1` in
+`/etc/chrony/chrony.conf`), so the time is right the moment the wait ends.
+
+On a boot with Wi-Fi the wait is short: Docker started 38 seconds after chrony
+on the test phone, the time it takes to join the network and hear back from an
+NTP server.
+
+`after dropbear` matters because OpenRC starts services one at a time. Without
+it, Dropbear can be queued behind the wait, and a phone without Wi-Fi gives you
+no SSH — even over USB — for a minute.
+
+After the next reboot, the containers' uptime is the phone's:
+
+```sh
+uptime
+docker ps --format '{{.Names}}: {{.Status}}'
+```
+
 That is the install. The rest of this page is for living with it, and for when
 something goes wrong.
 
@@ -479,6 +547,10 @@ missing from `/etc/rc.conf`, or the kernel is older than the one with patch
 **Docker fails to start, and its log mentions `checkpath: not found`.** The
 `PATH` line in `/etc/conf.d/docker` replaces the path instead of adding to it.
 Re-run the setup script, which fixes it.
+
+**`docker ps` says the containers have been up for years.** Docker started
+before chrony set the clock; see step 12. `dmesg | grep rtc` shows the clock
+chip being reset to 2019 during boot.
 
 **`free -m` shows `Swap: 0`, and `rc-service postmarketos-zram-swap status`
 says stopped.** The phone runs a kernel or device package from before patches
@@ -662,6 +734,31 @@ and `deflate`. Patch `0005` sets `deviceinfo_zram_swap_algo="lzo-rle"` in the
 device package. The script's other settings work: it raises the kernel's
 `swappiness` to 180, above the usual limit of 100 on a 4.14 kernel, and Samsung
 had raised that limit to 200.
+
+### Why the clock starts in 2019
+
+The A51 keeps time in a real-time clock inside its power-management chip, the
+S2MPU09. chrony writes the right time into it every 11 minutes (`rtcsync`), and
+the kernel reads it back at boot (`RTC_HCTOSYS`). That would be enough on most
+hardware. Here the kernel log of one boot shows the driver deciding the
+chip's time is not valid and writing its own:
+
+```
+s2mpu09-rtc s2mpu09-rtc: s2m_rtc_init_reg: initialize RTC time
+s2mpu09-rtc s2mpu09-rtc: s2m_rtc_set_time: 2019-01-01 12:00:00(0x04)PM
+s2mpu09-rtc s2mpu09-rtc: setting system clock to 2019-01-01 12:00:01 UTC (1546344001)
+```
+
+The kernel then sets the system clock from it, 2.8 seconds into the boot, so
+everything that starts before the network is up — the device nodes in `/dev`,
+`/var/log/dmesg`, Docker — is dated 2019.
+
+It does not happen at every boot: after a plain `reboot` the chip kept its
+time. Fixing the driver would mean finding out why Samsung's code sometimes
+considers the chip's time invalid, in a kernel that will not be updated. Waiting for NTP
+instead costs a few seconds at boot and works whatever the chip says. It does
+mean the time is only right once the phone can reach the internet; without
+Wi-Fi, it stays in 2019.
 
 ## Known limitations
 
